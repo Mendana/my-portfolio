@@ -1,58 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { IoClose } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from '../context/ThemeContext';
 import formalExperience from "../data/formalExperience.json";
 import FormalExperienceItem from "./FormalExperienceItem";
+import { sortByMostRecent } from "../utils/experience";
 
 function ExperiencesModal({ isOpen, onClose }) {
   const { isDark } = useTheme();
-  const [experiences, setExperiences] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
 
-  const jobTypes = ["All", ...new Set(formalExperience.experiences.map(exp => exp.jobType))];
+  const jobTypes = [
+    "All",
+    ...new Set(formalExperience.experiences.flatMap(exp => exp.positions.map(p => p.jobType))),
+  ];
 
-  useEffect(() => {
-    let filteredExperiences = formalExperience.experiences;
-    
-    if (searchTerm) {
-      const searchTermLower = searchTerm.toLowerCase();
-      filteredExperiences = filteredExperiences.filter(exp => 
-        exp.title.toLowerCase().includes(searchTermLower) ||
-        exp.company.toLowerCase().includes(searchTermLower) ||
-        (exp.technologies && Array.isArray(exp.technologies) && 
-          exp.technologies.some(tech => 
-            tech.toLowerCase().includes(searchTermLower)
-          )
-        ) ||
-        exp.description.toLowerCase().includes(searchTermLower) ||
-        exp.location.toLowerCase().includes(searchTermLower)
-      );
-    }
-    
-    if (selectedType !== "All") {
-      filteredExperiences = filteredExperiences.filter(exp => 
-        exp.jobType === selectedType
-      );
-    }
+  // Filtra a nivel de puesto y conserva solo las empresas con algún puesto coincidente
+  const experiences = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
 
-    filteredExperiences = filteredExperiences.sort((a, b) => {
-      const getDateValue = (dateStr) => {
-        if (dateStr === "present") return new Date();
-        
-        if (/^\d{2}-\d{4}$/.test(dateStr)) {
-          const [month, year] = dateStr.split("-");
-          return new Date(parseInt(year), parseInt(month) - 1);
-        }
-        
-        return new Date(dateStr);
-      };
-      
-      return getDateValue(b.endDate) - getDateValue(a.endDate);
-    });
-    
-    setExperiences(filteredExperiences);
+    const matchesTerm = (company, position) =>
+      !term ||
+      [company.company, company.location, position.title, position.description, ...position.technologies]
+        .some(text => text.toLowerCase().includes(term));
+
+    return formalExperience.experiences
+      .map(company => ({
+        company,
+        visiblePositions: company.positions.filter(position =>
+          matchesTerm(company, position) &&
+          (selectedType === "All" || position.jobType === selectedType)
+        ),
+      }))
+      .filter(({ visiblePositions }) => visiblePositions.length > 0)
+      .sort((a, b) => sortByMostRecent(a.company, b.company));
   }, [searchTerm, selectedType]);
 
   useEffect(() => {
@@ -152,28 +134,17 @@ function ExperiencesModal({ isOpen, onClose }) {
               {experiences.length > 0 ? (
                 <>
                   <div className="sr-only" aria-live="polite">
-                    {experiences.length} experiences found.
+                    {experiences.length} {experiences.length === 1 ? "company" : "companies"} found.
                   </div>
-                  {experiences.map((exp, index) => (
+                  {experiences.map(({ company, visiblePositions }, index) => (
                     <motion.div 
-                      key={index} 
+                      key={company.company}
                       className="experience-modal-item p-4 rounded-lg hover:bg-[var(--bg-secondary)] transition-colors duration-300"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: index * 0.05 }}
                     >
-                      <FormalExperienceItem
-                        title={exp.title}
-                        jobType={exp.jobType}
-                        workingDay={exp.workingDay}
-                        company={exp.company}
-                        startDate={exp.startDate}
-                        endDate={exp.endDate}
-                        description={exp.description}
-                        keyAchievements={exp.keyAchievements}
-                        technologies={exp.technologies}
-                        location={exp.location}
-                      />
+                      <FormalExperienceItem experience={company} visiblePositions={visiblePositions} />
                     </motion.div>
                   ))}
                 </>
