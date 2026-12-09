@@ -1,39 +1,52 @@
 {
   "experiences": [
     {
-      "title": "Software Development and AI Intern",
-      "jobType": "Internship",
-      "workingDay": "Part-time",
-      "company": "Fundación de la Universidad de Oviedo",
-      "startDate": "10-2025",
-      "endDate": "10-2026",
-      "description": "Development of software solutions and RAG systems using AI technologies.",
-      "keyAchievements": [
-        "PDF to MD converter using Ollama",
-        "RAG system for tender and bidding documents using LlamaIndex and LiteLLM",
-        "IAProxy using Spring Boot and Angular for LiteLLM and Ollama"
-      ],
-      "technologies": [
-        "Python",
-        "Ollama",
-        "LlamaIndex",
-        "LiteLLM",
-        "Spring Boot",
-        "Angular"
-      ],
-      "location": "Oviedo, Spain"
+      "company": "Fundación Universidad de Oviedo (FUO)",
+      "location": "Oviedo, Spain",
+      "workMode": "Hybrid",
+      "positions": [
+        {
+          "title": "Application Developer - Research Support Technician",
+          "jobType": "Permanent",
+          "workingDay": "Part-time",
+          "startDate": "10-2026",
+          "endDate": "present",
+          "description": "Research support technician at the Fundación de la Universidad de Oviedo, on a project funded by ASAC Comunicaciones about virtualization platforms, LLMs and intelligent task automation.",
+          "keyAchievements": [],
+          "technologies": []
+        },
+        {
+          "title": "Software Engineering and AI Intern",
+          "jobType": "Internship",
+          "workingDay": "Part-time",
+          "startDate": "10-2025",
+          "endDate": "10-2026",
+          "description": "Development of services with LlamaIndex and local LLMs to automate processes in ASAC projects. Integration of language models into workflows and evaluation of their performance.",
+          "keyAchievements": [
+            "PDF to MD converter using Ollama",
+            "RAG system for tender and bidding documents using LlamaIndex and LiteLLM",
+            "IAProxy using Spring Boot and Angular for LiteLLM and Ollama"
+          ],
+          "technologies": ["Python", "Ollama", "LlamaIndex", "LiteLLM", "Spring Boot", "Angular"]
+        }
+      ]
     },
     {
-      "title": "IT Services Intern",
-      "jobType": "Internship",
-      "workingDay": "Part-time",
       "company": "University of Oviedo",
-      "startDate": "11-2024",
-      "endDate": "07-2025",
-      "description": "Lab review, equipment repair, and troubleshooting during class.",
-      "keyAchievements": [],
-      "technologies": [],
-      "location": "Oviedo, Spain"
+      "location": "Oviedo, Spain",
+      "workMode": "On-site",
+      "positions": [
+        {
+          "title": "IT Services Intern",
+          "jobType": "Internship",
+          "workingDay": "Part-time",
+          "startDate": "11-2024",
+          "endDate": "07-2025",
+          "description": "Lab review, equipment repair, and troubleshooting during class.",
+          "keyAchievements": [],
+          "technologies": []
+        }
+      ]
     }
   ]
 }

@@ -4,67 +4,22 @@ import FormalExperienceItem from "./FormalExperienceItem";
 import { useState, lazy, Suspense, useEffect } from "react";
 import AnimateOnScroll from './AnimateOnScroll';
 import LoadingSpinner from './LoadingSpinner';
+import { countDistinctMonths, sortByMostRecent } from "../utils/experience";
 
 // Importación dinámica
 const ExperiencesModal = lazy(() => import('./ExperiencesModal'));
 
 function Experience({ setMonthsWorked }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    
-    const getNumExperiences = () => {
-        return formalExperience.experiences.length;
-    };
-    
-    // Función para obtener las 3 experiencias más recientes
-    const getLatestExperiences = () => {
-        // Ordenar experiencias por fecha (más recientes primero)
-        const sortExperiences = [...formalExperience.experiences].sort((a, b) => {
-            // Convertir fechas a objetos Date para comparar
-            const getDateValue = (dateStr) => {
-                if (dateStr === "present") return new Date();
-                
-                // Formato MM-YYYY
-                if (/^\d{2}-\d{4}$/.test(dateStr)) {
-                    const [month, year] = dateStr.split("-");
-                    return new Date(parseInt(year), parseInt(month) - 1);
-                }
-                
-                return new Date(dateStr);
-            };
-            
-            return getDateValue(b.endDate) - getDateValue(a.endDate);
-        });
-        
-        // Devolver las 3 más recientes
-        return sortExperiences.slice(0, 3);
-    };
 
-    // Calcular el total de meses trabajados
-    const calculateTotalMonthsWorked = () => {
-        let totalMonths = 0;
+    const companies = formalExperience.experiences;
+    const numRoles = companies.reduce((total, c) => total + c.positions.length, 0);
+    const latestCompanies = [...companies].sort(sortByMostRecent).slice(0, 3);
 
-        formalExperience.experiences.forEach((exp) => {
-            const startParts = exp.startDate.split("-");
-            const endParts = exp.endDate === "present" ? null : exp.endDate.split("-");
-
-            const startDate = new Date(parseInt(startParts[1]), parseInt(startParts[0]) - 1);
-            const endDate = endParts 
-                ? new Date(parseInt(endParts[1]), parseInt(endParts[0]) - 1) 
-                : new Date();
-
-            const monthsWorked = (endDate.getFullYear() - startDate.getFullYear()) * 12 + (endDate.getMonth() - startDate.getMonth());
-            totalMonths += monthsWorked;
-        });
-
-        return totalMonths;
-    };
-
-    // Actualizar el estado de meses trabajados al montar el componente
+    // Meses totales trabajados (sin doble conteo de meses solapados)
     useEffect(() => {
-        const totalMonths = calculateTotalMonthsWorked();
-        setMonthsWorked(totalMonths);
-        console.log("Total months worked:", totalMonths);
-    }, [setMonthsWorked]);
+        setMonthsWorked(countDistinctMonths(companies.flatMap((c) => c.positions)));
+    }, [setMonthsWorked, companies]);
 
     return (
         <div>
@@ -81,7 +36,7 @@ function Experience({ setMonthsWorked }) {
                     <AnimateOnScroll direction="fromLeft" delay={0.3}>
                         <div>
                             <h3 className="text-4xl font-semibold text-(--text-primary) mt-8">PROFESSIONAL JOURNEY</h3>
-                            <p className="mt-4 mb-4 text-(--text-tertiary) text-[1.4rem]">{getNumExperiences()} experiences • Latest:</p>
+                            <p className="mt-4 mb-4 text-(--text-tertiary) text-[1.4rem]">{companies.length} {companies.length === 1 ? "company" : "companies"} • {numRoles} {numRoles === 1 ? "role" : "roles"} • Latest:</p>
                         </div>
                     </AnimateOnScroll>
                     
@@ -98,26 +53,15 @@ function Experience({ setMonthsWorked }) {
                 </div>
 
                 <div className="mt-8 flex flex-col gap-8">
-                    {getLatestExperiences().map((item, index) => (
+                    {latestCompanies.map((item, index) => (
                         <AnimateOnScroll 
-                            key={index} 
+                            key={item.company}
                             direction="fromBottom" 
                             delay={0.1 * index}
                         >
                             <div className="relative pl-4 border-l-2 pb-8 pt-2 border-(--text-primary) md:pl-8 md:border-l-3">
                                 <div className="absolute left-[-7px] -top-0.5 w-5 h-5 bg-(--text-primary) rounded-full lg:left-[-7px] xl:left[-5px]" />
-                                <FormalExperienceItem
-                                    title={item.title}
-                                    jobType={item.jobType}
-                                    workingDay={item.workingDay}
-                                    company={item.company}
-                                    startDate={item.startDate}
-                                    endDate={item.endDate}
-                                    description={item.description}
-                                    keyAchievements={item.keyAchievements}
-                                    technologies={item.technologies}
-                                    location={item.location}
-                                />
+                                <FormalExperienceItem experience={item} />
                             </div>
                         </AnimateOnScroll>
                     ))}
